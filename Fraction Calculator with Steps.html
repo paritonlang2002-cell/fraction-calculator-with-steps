@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fraction Calculator with Steps</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #ffffff;
+        }
+
+        .calculator-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .calculator-card {
+            width: min(100%, 650px);
+            padding: 40px;
+            background: #151515;
+            border: 1px solid #303030;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .calculator-card h1 {
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 27px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            margin-bottom: 30px;
+            text-align: center;
+            color: #999999;
+            font-size: 14px;
+        }
+
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: end;
+            gap: 15px;
+        }
+
+        .fraction-input {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fraction-input label {
+            color: #bbbbbb;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .fraction-input input {
+            width: 100%;
+            height: 52px;
+            padding: 10px;
+            text-align: center;
+            font-size: 19px;
+            color: #ffffff;
+            background: #202020;
+            border: 1px solid #404040;
+            border-radius: 9px;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .fraction-input input:focus {
+            border-color: #ffffff;
+            background: #252525;
+        }
+
+        .fraction-divider {
+            height: 1px;
+            margin: -5px 0;
+            background: #666666;
+        }
+
+        .operator-symbol {
+            padding-bottom: 17px;
+            font-size: 25px;
+            color: #aaaaaa;
+        }
+
+        .operation-section {
+            margin-top: 30px;
+        }
+
+        .section-label {
+            display: block;
+            margin-bottom: 12px;
+            color: #bbbbbb;
+            font-size: 14px;
+        }
+
+        .operation-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .operation-buttons button {
+            min-height: 48px;
+            font-size: 22px;
+            color: #ffffff;
+            background: #252525;
+            border: 1px solid #404040;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .operation-buttons button:hover {
+            background: #383838;
+            border-color: #888888;
+        }
+
+        .operation-buttons button:active {
+            transform: scale(0.96);
+        }
+
+        .operation-buttons button.active {
+            background: #ffffff;
+            color: #111111;
+            border-color: #ffffff;
+        }
+
+        .calculate-button {
+            width: 100%;
+            height: 52px;
+            margin-top: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #111111;
+            background: #ffffff;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .calculate-button:hover {
+            background: #dddddd;
+        }
+
+        .calculate-button:active {
+            transform: scale(0.98);
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #202020;
+            border: 1px solid #383838;
+            border-radius: 13px;
+            animation: appear 0.3s ease;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-section h2 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .result-display {
+            padding: 20px 10px;
+            text-align: center;
+            background: #151515;
+            border: 1px solid #383838;
+            border-radius: 10px;
+        }
+
+        .result-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-family: "Courier New", monospace;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .result-fraction .numerator {
+            min-width: 35px;
+            padding: 0 8px 5px;
+            border-bottom: 2px solid #ffffff;
+        }
+
+        .result-fraction .denominator {
+            padding: 5px 8px 0;
+        }
+
+        .result-integer {
+            font-size: 38px;
+            font-weight: bold;
+        }
+
+        .result-decimal {
+            margin-top: 12px;
+            color: #aaaaaa;
+            font-size: 14px;
+        }
+
+        .steps-section {
+            margin-top: 25px;
+        }
+
+        .steps-section h3 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 13px;
+            background: #191919;
+            border: 1px solid #333333;
+            border-radius: 8px;
+            color: #cccccc;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .step-item strong {
+            color: #ffffff;
+        }
+
+        .error-message {
+            display: none;
+            margin-top: 18px;
+            padding: 13px;
+            color: #ff8b8b;
+            background: #301919;
+            border: 1px solid #663333;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .reset-button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            color: #cccccc;
+            background: transparent;
+            border: 1px solid #444444;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .reset-button:hover {
+            color: #ffffff;
+            background: #303030;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .calculator-card {
+                padding: 25px 18px;
+            }
+
+            .calculator-card h1 {
+                font-size: 23px;
+            }
+
+            .input-section {
+                gap: 10px;
+            }
+
+            .fraction-input input {
+                height: 47px;
+                font-size: 17px;
+            }
+
+            .operation-buttons {
+                gap: 7px;
+            }
+
+            .operation-buttons button {
+                min-height: 45px;
+            }
+
+            .result-section {
+                padding: 18px 12px;
+            }
+
+            .step-item {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="calculator-container">
+        <div class="calculator-card">
+
+            <h1>Fraction Calculator</h1>
+            <p class="subtitle">Calculate, simplify and understand fractions</p>
+
+            <div class="input-section">
+
+                <div class="fraction-input">
+                    <label>First Fraction</label>
+                    <input type="number" id="numerator1" placeholder="Numerator" step="1">
+                    <div class="fraction-divider"></div>
+                    <input type="number" id="denominator1" placeholder="Denominator" step="1">
+                </div>
+
+                <div class="operator-symbol" id="operatorSymbol">+</div>
+
+                <div class="fraction-input">
+                    <label>Second Fraction</label>
+                    <input type="number" id="numerator2" placeholder="Numerator" step="1">
+                    <div class="fraction-divider"></div>
+                    <input type="number" id="denominator2" placeholder="Denominator" step="1">
+                </div>
+
+            </div>
+
+            <div class="operation-section">
+                <label class="section-label">Select Operation</label>
+
+                <div class="operation-buttons">
+                    <button class="active" data-operation="add" aria-label="Addition">+</button>
+                    <button data-operation="subtract" aria-label="Subtraction">−</button>
+                    <button data-operation="multiply" aria-label="Multiplication">×</button>
+                    <button data-operation="divide" aria-label="Division">÷</button>
+                </div>
+            </div>
+
+            <button class="calculate-button" id="calculateButton">Calculate</button>
+
+            <div class="error-message" id="errorMessage" role="alert"></div>
+
+            <section class="result-section" id="resultSection" aria-live="polite">
+
+                <h2>Result</h2>
+
+                <div class="result-display">
+                    <div id="resultValue"></div>
+                    <div class="result-decimal" id="resultDecimal"></div>
+                </div>
+
+                <div class="steps-section">
+                    <h3>Step-by-Step Working</h3>
+                    <div id="stepsContainer"></div>
+                </div>
+
+                <button class="reset-button" id="resetButton">Clear Calculator</button>
+
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const numerator1 = document.getElementById("numerator1");
+        const denominator1 = document.getElementById("denominator1");
+        const numerator2 = document.getElementById("numerator2");
+        const denominator2 = document.getElementById("denominator2");
+
+        const calculateButton = document.getElementById("calculateButton");
+        const resetButton = document.getElementById("resetButton");
+
+        const resultSection = document.getElementById("resultSection");
+        const resultValue = document.getElementById("resultValue");
+        const resultDecimal = document.getElementById("resultDecimal");
+        const stepsContainer = document.getElementById("stepsContainer");
+        const errorMessage = document.getElementById("errorMessage");
+        const operatorSymbol = document.getElementById("operatorSymbol");
+
+        const operationButtons = document.querySelectorAll("[data-operation]");
+
+        let selectedOperation = "add";
+
+        const operationSymbols = {
+            add: "+",
+            subtract: "−",
+            multiply: "×",
+            divide: "÷"
+        };
+
+        operationButtons.forEach(button => {
+            button.addEventListener("click", function () {
+                operationButtons.forEach(item => {
+                    item.classList.remove("active");
+                });
+
+                this.classList.add("active");
+
+                selectedOperation = this.dataset.operation;
+                operatorSymbol.textContent = operationSymbols[selectedOperation];
+
+                clearResults();
+            });
+        });
+
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+
+            while (b !== 0) {
+                const remainder = a % b;
+                a = b;
+                b = remainder;
+            }
+
+            return a;
+        }
+
+        function simplifyFraction(numerator, denominator) {
+            if (denominator === 0) {
+                throw new Error("Denominator cannot be zero.");
+            }
+
+            if (numerator === 0) {
+                return {
+                    numerator: 0,
+                    denominator: 1
+                };
+            }
+
+            const divisor = gcd(numerator, denominator);
+
+            numerator /= divisor;
+            denominator /= divisor;
+
+            if (denominator < 0) {
+                numerator *= -1;
+                denominator *= -1;
+            }
+
+            return {
+                numerator,
+                denominator
+            };
+        }
+
+        function formatFraction(numerator, denominator) {
+            const fraction = simplifyFraction(numerator, denominator);
+
+            if (fraction.denominator === 1) {
+                return `<span class="result-integer">${fraction.numerator}</span>`;
+            }
+
+            return `
+                <span class="result-fraction">
+                    <span class="numerator">${fraction.numerator}</span>
+                    <span class="denominator">${fraction.denominator}</span>
+                </span>
+            `;
+        }
+
+        function addStep(number, content) {
+            const step = document.createElement("div");
+            step.className = "step-item";
+
+            const stepNumber = document.createElement("span");
+            stepNumber.className = "step-number";
+            stepNumber.textContent = number + ".";
+
+            const stepContent = document.createElement("span");
+            stepContent.innerHTML = content;
+
+            step.appendChild(stepNumber);
+            step.appendChild(stepContent);
+
+            stepsContainer.appendChild(step);
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add("show");
+            resultSection.classList.remove("show");
+        }
+
+        function clearResults() {
+            resultSection.classList.remove("show");
+            errorMessage.classList.remove("show");
+            errorMessage.textContent = "";
+        }
+
+        function calculate() {
+            clearResults();
+
+            const n1 = numerator1.value.trim();
+            const d1 = denominator1.value.trim();
+            const n2 = numerator2.value.trim();
+            const d2 = denominator2.value.trim();
+
+            if (n1 === "" || d1 === "" || n2 === "" || d2 === "") {
+                showError("Please enter all four fraction values.");
+                return;
+            }
+
+            const a = Number(n1);
+            const b = Number(d1);
+            const c = Number(n2);
+            const d = Number(d2);
+
+            if (![a, b, c, d].every(Number.isSafeInteger)) {
+                showError("Please enter valid whole numbers within the supported integer range.");
+                return;
+            }
+
+            if (b === 0 || d === 0) {
+                showError("A denominator cannot be zero.");
+                return;
+            }
+
+            if (selectedOperation === "divide" && c === 0) {
+                showError("Cannot divide by a fraction whose numerator is zero.");
+                return;
+            }
+
+            let numerator;
+            let denominator;
+
+            stepsContainer.innerHTML = "";
+
+            const firstFraction = formatFraction(a, b);
+            const secondFraction = formatFraction(c, d);
+
+            addStep(
+                1,
+                `Identify the fractions: <strong>${firstFraction}</strong> and <strong>${secondFraction}</strong>.`
+            );
+
+            if (selectedOperation === "add" || selectedOperation === "subtract") {
+
+                const commonDenominator = Math.abs(b * d);
+
+                const firstMultiplier = commonDenominator / Math.abs(b);
+                const secondMultiplier = commonDenominator / Math.abs(d);
+
+                const firstNumerator = a * Math.sign(b) * firstMultiplier;
+                const secondNumerator = c * Math.sign(d) * secondMultiplier;
+
+                if (selectedOperation === "add") {
+                    numerator = firstNumerator + secondNumerator;
+                } else {
+                    numerator = firstNumerator - secondNumerator;
+                }
+
+                denominator = commonDenominator;
+
+                const operation = operationSymbols[selectedOperation];
+
+                addStep(
+                    2,
+                    `Find the least common denominator: <strong>${commonDenominator}</strong>.`
+                );
+
+                addStep(
+                    3,
+                    `Convert both fractions: <strong>${firstNumerator}/${commonDenominator} ${operation} ${secondNumerator}/${commonDenominator}</strong>.`
+                );
+
+                addStep(
+                    4,
+                    `Combine the numerators: <strong>(${firstNumerator} ${operation} ${secondNumerator})/${commonDenominator} = ${numerator}/${denominator}</strong>.`
+                );
+
+            } else if (selectedOperation === "multiply") {
+
+                numerator = a * c;
+                denominator = b * d;
+
+                addStep(
+                    2,
+                    `Multiply the numerators: <strong>${a} × ${c} = ${numerator}</strong>.`
+                );
+
+                addStep(
+                    3,
+                    `Multiply the denominators: <strong>${b} × ${d} = ${denominator}</strong>.`
+                );
+
+                addStep(
+                    4,
+                    `Form the resulting fraction: <strong>${numerator}/${denominator}</strong>.`
+                );
+
+            } else {
+
+                numerator = a * d;
+                denominator = b * c;
+
+                addStep(
+                    2,
+                    `Keep the first fraction and take the reciprocal of the second: <strong>${a}/${b} × ${d}/${c}</strong>.`
+                );
+
+                addStep(
+                    3,
+                    `Multiply the numerators: <strong>${a} × ${d} = ${numerator}</strong>.`
+                );
+
+                addStep(
+                    4,
+                    `Multiply the denominators: <strong>${b} × ${c} = ${denominator}</strong>.`
+                );
+
+                addStep(
+                    5,
+                    `Form the resulting fraction: <strong>${numerator}/${denominator}</strong>.`
+                );
+            }
+
+            if (!Number.isSafeInteger(numerator) || !Number.isSafeInteger(denominator)) {
+                showError("The calculation exceeds the supported integer range. Please use smaller numbers.");
+                return;
+            }
+
+            const originalNumerator = numerator;
+            const originalDenominator = denominator;
+
+            const result = simplifyFraction(numerator, denominator);
+
+            const divisor = gcd(originalNumerator, originalDenominator);
+
+            addStep(
+                stepsContainer.children.length + 1,
+                `Find the greatest common divisor (GCD): <strong>${divisor}</strong>.`
+            );
+
+            if (divisor > 1 || originalDenominator < 0) {
+                addStep(
+                    stepsContainer.children.length + 1,
+                    `Divide the numerator and denominator by the GCD and normalize the sign: <strong>${originalNumerator}/${originalDenominator} = ${result.numerator}/${result.denominator}</strong>.`
+                );
+            } else {
+                addStep(
+                    stepsContainer.children.length + 1,
+                    `The fraction is already in its simplest form: <strong>${result.numerator}/${result.denominator}</strong>.`
+                );
+            }
+
+            resultValue.innerHTML = formatFraction(
+                result.numerator,
+                result.denominator
+            );
+
+            const decimal = result.numerator / result.denominator;
+
+            resultDecimal.textContent = `Decimal: ${Number(decimal.toPrecision(12))}`;
+
+            resultSection.classList.add("show");
+        }
+
+        function resetCalculator() {
+            numerator1.value = "";
+            denominator1.value = "";
+            numerator2.value = "";
+            denominator2.value = "";
+
+            selectedOperation = "add";
+            operatorSymbol.textContent = "+";
+
+            operationButtons.forEach(button => {
+                button.classList.toggle(
+                    "active",
+                    button.dataset.operation === "add"
+                );
+            });
+
+            clearResults();
+            numerator1.focus();
+        }
+
+        calculateButton.addEventListener("click", calculate);
+
+        resetButton.addEventListener("click", resetCalculator);
+
+        document.querySelectorAll(".fraction-input input").forEach(input => {
+            input.addEventListener("keydown", function (event) {
+                if (event.key === "Enter") {
+                    calculate();
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>
